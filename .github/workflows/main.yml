@@ -7,9 +7,17 @@ name: Generate playlist manually
 # ⚠️NOTICE: Do NOT add `on: schedule` cron triggers in forked repositories.
 # Publish generated results only through a Pages artifact, a per-run release, or an external endpoint; never commit them to Git.
 # Use Docker, the CLI, the GUI, or external object storage for frequent or scheduled runs.
+#
+# 说明：本文件已按用户要求手动加入 schedule 定时触发（每5天 0 点，北京时间）。
 
 on:
   workflow_dispatch:
+  schedule:
+    # 每5天 0 点（北京时间）运行一次
+    # GitHub Actions 使用 UTC 时间：UTC 16:00 = 北京时间次日 00:00
+    # cron 的日字段 */5 表示每月 1,6,11,16,21,26 日触发
+    # 因此对应北京时间约为每月 2,7,12,17,22,27 日 00:00
+    - cron: '0 16 */5 * *'
 
 permissions:
   contents: read
