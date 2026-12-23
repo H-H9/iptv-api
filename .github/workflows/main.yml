@@ -1,103 +1,100 @@
-name: Generate playlist manually
+名称手动生成播放列表
 
-# ⚠️注意：请不要在 fork 的仓库中添加 `on: schedule` 定时任务（cron）。
-# 生成结果只能通过 Pages Artifact、每次运行独立的 Release 或外部端点发布，不得提交回 Git。
-# 如需要频繁更新或定时执行，请使用 Docker、命令行、GUI 或外部对象存储。
+⚠️注意：请勿在 fork 的仓库中添加 `on: schedule` 定时任务（cron）。
+生成结果只能通过 Pages Artifact、每次运行独立的 Release 或外部端点发布，不得提交回 Git。
+如需频繁更新或定时执行，请使用 Docker、命令行、GUI 或外部对象存储。
 #
-# ⚠️NOTICE: Do NOT add `on: schedule` cron triggers in forked repositories.
-# Publish generated results only through a Pages artifact, a per-run release, or an external endpoint; never commit them to Git.
-# Use Docker, the CLI, the GUI, or external object storage for frequent or scheduled runs.
+⚠️NOTICE: 请勿在 fork 的仓库中添加 `on: schedule` cron 触发器。
+请仅通过 Pages 构建件、单次运行发布或外部端点发布生成的结果，请勿将结果提交到 Git。
+请使用 Docker、CLI、GUI 或外部对象存储来执行频繁或定时任务。
 #
-# 说明：本文件已按用户要求手动加入 schedule 定时触发（每5天 0 点，北京时间）。
+说明：本文件已按用户要求手动加入定时触发（每 5 天 0 点，北京时间）。
 
 on:
   workflow_dispatch:
   schedule:
-    # 每5天 0 点（北京时间）运行一次
-    # GitHub Actions 使用 UTC 时间：UTC 16:00 = 北京时间次日 00:00
-    # cron 的日字段 */5 表示每月 1,6,11,16,21,26 日触发
-    # 因此对应北京时间约为每月 2,7,12,17,22,27 日 00:00
-    - cron: '0 16 */5 * *'
+    - cron: '17 16 */5 * *'
 
-permissions:
-  contents: read
 
-concurrency:
-  group: playlist-release-${{ github.repository }}
-  cancel-in-progress: false
+权限:
+  内容读
 
-jobs:
-  generate:
-    runs-on: ubuntu-latest
-    timeout-minutes: 300
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    outputs:
-      source_sha: ${{ steps.source.outputs.sha }}
-      pages_base_url: ${{ steps.generate.outputs.pages_base_url }}
-      release_tag: ${{ steps.release.outputs.tag }}
-      release_title: ${{ steps.release.outputs.title }}
-    steps:
-      - name: Checkout source and configuration
-        uses: actions/checkout@v6
-        with:
-          fetch-depth: 1
+并发:
+  分组playlist-release-${{ github.repository }}
+  cancel-in-progressfalse
 
-      - name: Configure GitHub Pages
-        id: pages
-        uses: actions/configure-pages@v5
+工作:
+  生成:
+    
+    请名称加载上游配置
+如果github.repository_owner == 'Guovin':
+run
+git archive FETCH_HEAD config | tar -x
+- name已检查出并状态键
+idsource:
+      source_shasha
+      pages_base_urlpages_base_url
+      release_tagtag
+      release_titletitle
+env:
+      - 
+CONFIG_HASHhashFiles('config/**/*.ini', 'config/**/*.txt', 'config/**/*.m3u')
+运行
+fetch-depthecho "state_prefix=playlist-state-v1-${RUNNER_OS}-${CONFIG_HASH}-" > "$GITHUB_OUTPUT"
 
-      - name: Load upstream configuration
-        if: github.repository_owner == 'Guovin'
-        run: |
-          git fetch --depth=1 origin gd
-          git archive FETCH_HEAD config | tar -x
+: 300
+CONFIG_HASHhashFiles('config/**/*.ini', 'config/**/*.txt', 'config/**/*.m3u')
+运行
 
-      - name: Record checked-out revision and state key
-        id: source
-        env:
-          CONFIG_HASH: ${{ hashFiles('config/**/*.ini', 'config/**/*.txt', 'config/**/*.m3u') }}
-        run: |
-          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          echo "state_prefix=playlist-state-v1-${RUNNER_OS}-${CONFIG_HASH}-" >> "$GITHUB_OUTPUT"
-          echo "state_key=playlist-state-v1-${RUNNER_OS}-${CONFIG_HASH}-${GITHUB_RUN_ID}" >> "$GITHUB_OUTPUT"
-          mkdir -p "$RUNNER_TEMP/iptv-config-before"
-          cp -a config/. "$RUNNER_TEMP/iptv-config-before/"
+页面写入
+run
+fetch-depthecho "state_prefix=playlist-state-v1-${RUNNER_OS}-${CONFIG_HASH}-" > "$GITHUB_OUTPUT"
+使
+与用actions/checkout@v6
 
-      - name: Remove generated files from the checkout
-        run: rm -rf -- output release-assets
+cp -a config/. "$RUNNER_TEMP/iptv-config-before/"
+- 1- 名称配置 GitHub Pages:
+: mkdir -p "$RUNNER_TEMP/iptv-config-before":
+如果github.repository_owner == 'Guovin'
+git fetch --depth=1 origin gdname从: |
+git archive FETCH_HEAD config | tar -x
+检
+echo "sha=$(git rev-parse HEAD)" > "$GITHUB_OUTPUT"
+e
+r
 
-      - name: Restore result history
-        id: restore-state
-        uses: actions/cache/restore@v4
-        with:
-          path: |
+echo "state_key=playlist-state-v1-${RUNNER_OS}-${CONFIG_HASH}-${GITHUB_RUN_ID}" > "$GITHUB_OUTPUT"
+mwith
+
+kdir -p "$RUNNER_TEMP/iptv-config-before"
+e
+cp -a config/. "$RUNNER_TEMP/iptv-config-before/"|
+with:
+k
             output/data/cache.gz
-            output/data/frozen.gz
-          key: ${{ steps.source.outputs.state_key }}
-          restore-keys: ${{ steps.source.outputs.state_prefix }}
+: -
+名称恢复历史记录:run
+          restore-keys__TRANSLATION_0__
 
-      - name: Set up Python 3.14
-        uses: actions/setup-python@v6
-        with:
-          python-version: '3.14'
-          update-environment: true
-          cache: pipenv
+      
+: -
+rm -rf -- output release-assets: 与update-environment为
+名称设置 Python 3.14使用actions/setup-python@v6
+缓存使用使用缓存/恢复@v4
+path
 
-      - name: Install FFmpeg
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+运行sudo apt-get update && sudo apt-get install -y ffmpeg
+勿在 fork 的仓库中添加 `on名称安装依赖请仅通过 Pages 构建件、单次运行发布或外部端点发布生成的结果，请勿将结果提交到 Git。
 
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip pipenv
-          pipenv --python 3.14
-          pipenv install --deploy
+python -m pip install --upgrade pip pipenv运行请使用 Docker、CLI、GUI 或外部对象存储来执行频繁或定时任务。
+ey：${{ steps.source.outputs.state_key }}使用actions/setup-python@v6|
+- on
+: 300
+与
 
-      - name: Generate playlist results
-        id: generate
-        env:
+使用actions/checkout@v6
+与
+pipenv --python 3.14:
           PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
         run: |
           pages_base_url="${PAGES_BASE_URL%/}"
